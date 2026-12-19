@@ -227,7 +227,25 @@ const tests = [
     assert.strictEqual(salt1.substring(0, 7), "$2b$31$");
     assert.strictEqual(salt2.substring(0, 7), "$2b$31$");
 
+    salt1 = bcrypt.genSaltSync(4.5); // $04$ like floored
+    salt2 = bcryptcpp.genSaltSync(4.5);
+    assert.strictEqual(salt1.substring(0, 7), "$2b$04$");
+    assert.strictEqual(salt2.substring(0, 7), "$2b$04$");
+    assert.doesNotThrow(function () {
+      bcrypt.hashSync("hello", salt1);
+    });
+
     done();
+  },
+  function invalidRounds(done) {
+    assert.throws(function () {
+      bcrypt.hashSync("hello", "$2b$aa$abcdefghijklmnopqrstuu");
+    }, /Illegal number of rounds/);
+    bcrypt.hash("hello", "$2b$1a$abcdefghijklmnopqrstuu", function (err) {
+      assert(err);
+      assert(/Illegal number of rounds/.test(err.message));
+      done();
+    });
   },
   function commonJS(done) {
     var umd = require("../umd/index.js");

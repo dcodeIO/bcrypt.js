@@ -92,6 +92,7 @@ export function genSaltSync(rounds, seed_length) {
     );
   if (rounds < 4) rounds = 4;
   else if (rounds > 31) rounds = 31;
+  else rounds = Math.floor(rounds);
   var salt = [];
   salt.push("$2b$");
   if (rounds < 10) salt.push("0");
@@ -945,7 +946,7 @@ function _crypt(b, salt, rounds, callback, progressCallback) {
     err;
 
   // Validate
-  if (rounds < 4 || rounds > 31) {
+  if (!(rounds >= 4 && rounds <= 31)) {
     err = Error("Illegal number of rounds (4-31): " + rounds);
     if (callback) {
       nextTick(callback.bind(this, err));
